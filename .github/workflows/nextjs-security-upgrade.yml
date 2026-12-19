@@ -1,0 +1,43 @@
+name: Next.js Security Upgrade
+
+# Runs the official Next.js security upgrade on GitHub's runners (not locally),
+# then commits the updated package.json / package-lock.json back to this branch
+# for review. Trigger it by pushing to the ci/nextjs-security-upgrade branch, or
+# manually from the Actions tab once this workflow is on the default branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/nextjs-security-upgrade]
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run Next.js security upgrade
+        run: npx --yes next upgrade --agent security --verbose
+        env:
+          CI: "true"
+
+      - name: Commit upgraded manifests
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # Only the dependency manifests — never node_modules churn from the install.
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "No dependency changes produced by the upgrade."
+          else
+            git commit -m "chore: next.js security upgrade"
+            git push
+          fi

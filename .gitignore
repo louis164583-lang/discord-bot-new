@@ -1,0 +1,14 @@
+# local env files (contain secrets — never commit)
+.env
+.env.local
+.env*.local
+
+# next.js build output
+.next/
+
+# dependencies (ideally not committed; see note)
+# node_modules/
+
+# logs / os
+*.log
+.DS_Store

@@ -24,8 +24,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Run Next.js security upgrade
-        run: npx --yes next upgrade --agent security --verbose
+      # 'next upgrade --agent security' only prints agent instructions; it makes no
+      # file changes. It identified 16.4.3 -> 16.5.3 as the patched same-major release,
+      # so we install that deterministically to update package.json + package-lock.json.
+      - name: Upgrade Next.js to patched version
+        run: npm install next@16.5.3 --save-exact
         env:
           CI: "true"
 

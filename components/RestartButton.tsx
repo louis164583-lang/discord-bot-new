@@ -9,7 +9,7 @@ export default function RestartButton() {
   const router = useRouter();
 
   async function handleRestart() {
-    if (!confirm("Restart all bots?")) return;
+    if (!confirm("Restart the bot?")) return;
     setLoading(true);
     setMsg("");
 
@@ -34,7 +34,7 @@ export default function RestartButton() {
         disabled={loading}
         className="bg-yellow-600 hover:bg-yellow-500 disabled:opacity-50 text-white text-xs font-medium rounded px-3 py-1.5 transition"
       >
-        {loading ? "Restarting..." : "Restart All Bots"}
+        {loading ? "Restarting..." : "Restart Bot"}
       </button>
       {msg && <span className="text-xs text-yellow-400">{msg}</span>}
     </div>

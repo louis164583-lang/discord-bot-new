@@ -3,15 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function RemoveButton({ token }: { token: string }) {
+export default function RemoveButton({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   async function handleRemove() {
-    if (!confirm("Remove this bot?")) return;
+    if (!confirm("Remove this subscriber?")) return;
     setLoading(true);
 
-    await fetch(`/api/bots/${encodeURIComponent(token)}`, { method: "DELETE" });
+    await fetch(`/api/bots/${encodeURIComponent(userId)}`, { method: "DELETE" });
     setLoading(false);
     router.refresh();
   }

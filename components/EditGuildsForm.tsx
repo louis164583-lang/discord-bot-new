@@ -3,9 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function EditTokenForm({ currentToken }: { currentToken: string }) {
+export default function EditGuildsForm({
+  userId,
+  currentGuilds,
+}: {
+  userId: string;
+  currentGuilds: string[];
+}) {
   const [editing, setEditing] = useState(false);
-  const [newToken, setNewToken] = useState("");
+  const [guilds, setGuilds] = useState(currentGuilds.join(", "));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -15,10 +21,10 @@ export default function EditTokenForm({ currentToken }: { currentToken: string }
     setLoading(true);
     setError("");
 
-    const res = await fetch(`/api/bots/${encodeURIComponent(currentToken)}`, {
+    const res = await fetch(`/api/bots/${encodeURIComponent(userId)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ newToken }),
+      body: JSON.stringify({ guilds }),
     });
 
     const data = await res.json();
@@ -30,7 +36,6 @@ export default function EditTokenForm({ currentToken }: { currentToken: string }
     }
 
     setEditing(false);
-    setNewToken("");
     router.refresh();
   }
 
@@ -38,7 +43,7 @@ export default function EditTokenForm({ currentToken }: { currentToken: string }
     return (
       <button
         onClick={() => setEditing(true)}
-        title="Update token"
+        title="Edit servers"
         className="flex items-center justify-center w-8 h-8 rounded bg-gray-700 hover:bg-indigo-600 transition"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-white" viewBox="0 0 20 20" fill="currentColor">
@@ -53,10 +58,10 @@ export default function EditTokenForm({ currentToken }: { currentToken: string }
       {error && <span className="text-red-400 text-xs">{error}</span>}
       <input
         type="text"
-        placeholder="Paste new token"
-        value={newToken}
-        onChange={(e) => setNewToken(e.target.value)}
-        className="bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-2 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none w-full"
+        placeholder="Guild IDs, comma-separated — or *"
+        value={guilds}
+        onChange={(e) => setGuilds(e.target.value)}
+        className="bg-gray-800 border border-gray-700 focus:border-indigo-500 rounded px-2 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none w-64"
         required
         autoFocus
       />
@@ -70,7 +75,7 @@ export default function EditTokenForm({ currentToken }: { currentToken: string }
         </button>
         <button
           type="button"
-          onClick={() => { setEditing(false); setError(""); setNewToken(""); }}
+          onClick={() => { setEditing(false); setError(""); setGuilds(currentGuilds.join(", ")); }}
           className="text-xs text-gray-500 hover:text-gray-300 transition"
         >
           Cancel

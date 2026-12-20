@@ -25,9 +25,39 @@ if (process.env.NODE_ENV === "development") {
   clientPromise = client.connect();
 }
 
-export async function getAdminsCollection() {
+export interface Subscriber {
+  userId: string;
+  username?: string;
+  guilds: string[]; // guild IDs, or ["*"] for every server the bot is in
+  owner?: boolean;
+}
+
+export async function getSubscribersCollection() {
   const client = await clientPromise;
-  return client.db("discord_bot").collection("admins");
+  return client.db("discord_bot").collection<Subscriber>("subscribers");
+}
+
+export async function getSettingsCollection() {
+  const client = await clientPromise;
+  return client.db("discord_bot").collection("settings");
+}
+
+// true  = manual subscribe mode (only subscribers get DMs)
+// false = auto mode (DM each server's owner on every join)
+// Defaults to true when unset.
+export async function getSubscribeMode(): Promise<boolean> {
+  const col = await getSettingsCollection();
+  const doc = await col.findOne({ _id: "config" as unknown as never });
+  return (doc as { subscribeMode?: boolean } | null)?.subscribeMode !== false;
+}
+
+export async function getBotStatus() {
+  const client = await clientPromise;
+  const doc = await client
+    .db("discord_bot")
+    .collection("bot_status")
+    .findOne({ _id: "bot" as unknown as never });
+  return doc as { status?: string; updatedAt?: Date } | null;
 }
 
 export default clientPromise;

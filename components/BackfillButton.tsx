@@ -15,7 +15,7 @@ export default function BackfillButton() {
     const data = await res.json();
     setLoading(false);
     if (res.ok) {
-      setMsg(`Updated ${data.updated} of ${data.total} bots`);
+      setMsg(`Updated ${data.updated} of ${data.total} subscribers`);
       router.refresh();
     } else {
       setMsg("Failed to refresh usernames");

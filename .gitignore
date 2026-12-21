@@ -12,3 +12,9 @@
 # logs / os
 *.log
 .DS_Store
+
+# typescript incremental build cache
+*.tsbuildinfo
+
+# impeccable local consent (config.json is shared; this file is machine-local)
+.impeccable/config.local.json

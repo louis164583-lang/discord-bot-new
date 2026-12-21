@@ -37,6 +37,20 @@ export async function getSubscribersCollection() {
   return client.db("discord_bot").collection<Subscriber>("subscribers");
 }
 
+export interface MonitorToken {
+  label: string; // human name, e.g. "Client A — alt"
+  tokenEnc: string; // AES-256-GCM ciphertext of the user token (never plaintext)
+  notifyUserId: string; // Discord user ID the bot DMs when this token sees a join
+  watchGuildIds: string[]; // guild IDs to watch; empty = all servers the account is in
+  active: boolean;
+  createdAt: Date;
+}
+
+export async function getTokensCollection() {
+  const client = await clientPromise;
+  return client.db("discord_bot").collection<MonitorToken>("tokens");
+}
+
 export async function getSettingsCollection() {
   const client = await clientPromise;
   return client.db("discord_bot").collection("settings");

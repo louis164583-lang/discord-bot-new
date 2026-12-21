@@ -7,7 +7,6 @@ import { getBotStatus, getTokensCollection } from "@/lib/mongodb";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import TokenManager from "@/components/TokenManager";
 import {
@@ -16,7 +15,6 @@ import {
   KeyIcon,
   LogoutIcon,
   PlusIcon,
-  TriangleAlertIcon,
 } from "@/components/icons";
 
 const INVITE_URL =
@@ -41,12 +39,12 @@ export default async function DashboardPage() {
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="bg-primary/15 text-primary ring-primary/20 grid size-10 place-items-center rounded-xl ring-1 ring-inset">
+            <span className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-md border-2 border-black shadow-[3px_3px_0_0_#000]">
               <BotIcon className="size-5" />
             </span>
             <div className="leading-tight">
-              <h1 className="text-lg font-semibold tracking-tight">Member Monitor</h1>
-              <p className="text-muted-foreground text-xs">Join-alert administration</p>
+              <h1 className="text-lg font-extrabold tracking-tight">MEMBER MONITOR</h1>
+              <p className="text-xs font-bold text-black/60">Join-alert administration</p>
             </div>
           </div>
 
@@ -59,7 +57,7 @@ export default async function DashboardPage() {
             >
               <PlusIcon />
               Add bot to a server
-              <ExternalIcon className="size-3.5 opacity-70" />
+              <ExternalIcon className="size-3.5" />
             </a>
             <form action="/api/auth/signout" method="POST">
               <Button type="submit" variant="outline" size="sm">
@@ -70,48 +68,40 @@ export default async function DashboardPage() {
           </div>
         </header>
 
-        {/* Status strip */}
-        <Card className="mt-8 py-0">
-          <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <StatCell label="Drainer bot">
-              <span className="flex items-center gap-2.5">
-                <LiveDot online={botOnline} />
-                <span
-                  className={cn(
-                    "text-xl font-semibold",
-                    botOnline ? "text-emerald-400" : "text-destructive",
-                  )}
-                >
-                  {botOnline ? "Online" : "Offline"}
-                </span>
-              </span>
-            </StatCell>
-            <StatCell label="Active monitors">
-              <span className="text-xl font-semibold tabular-nums">{activeTokens}</span>
-            </StatCell>
-            <StatCell label="Total tokens">
-              <span className="text-muted-foreground text-xl font-semibold tabular-nums">
-                {totalTokens}
-              </span>
-            </StatCell>
-          </div>
-        </Card>
+        {/* Stats */}
+        <div className="mt-8 grid gap-5 sm:grid-cols-3">
+          <StatCard label="Drainer bot">
+            <span className="flex items-center gap-2.5">
+              <span
+                className={cn(
+                  "size-4 border-2 border-black",
+                  botOnline ? "bg-emerald-400" : "bg-destructive",
+                )}
+              />
+              <span className="text-2xl font-extrabold">{botOnline ? "Online" : "Offline"}</span>
+            </span>
+          </StatCard>
+          <StatCard label="Active monitors">
+            <span className="text-primary text-3xl font-extrabold tabular-nums">
+              {activeTokens}
+            </span>
+          </StatCard>
+          <StatCard label="Total tokens">
+            <span className="text-3xl font-extrabold tabular-nums">{totalTokens}</span>
+          </StatCard>
+        </div>
 
         {/* Monitor tokens */}
         <Card className="mt-6">
-          <CardHeader className="border-b">
-            <CardTitle className="flex items-center gap-2">
-              <KeyIcon className="text-muted-foreground size-4" />
-              Monitor tokens
+          <CardHeader className="border-b-2 border-black pb-4">
+            <CardTitle className="flex items-center gap-2 text-base font-extrabold">
+              <KeyIcon className="size-4" />
+              MONITOR TOKENS
             </CardTitle>
-            <CardDescription className="max-w-2xl leading-relaxed">
+            <CardDescription className="text-foreground max-w-2xl leading-relaxed font-medium">
               Each token is an alt account the selfbot logs in as to watch joins. Tokens are
               stored encrypted; the bot DMs the paired notify-user when a join is seen.
             </CardDescription>
-            <Badge variant="warning" className="mt-1">
-              <TriangleAlertIcon />
-              User tokens violate Discord&rsquo;s ToS — use throwaway accounts only.
-            </Badge>
           </CardHeader>
           <CardContent>
             <TokenManager />
@@ -122,29 +112,13 @@ export default async function DashboardPage() {
   );
 }
 
-function StatCell({ label, children }: { label: string; children: React.ReactNode }) {
+function StatCard({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5 px-6 py-5">
-      <span className="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">
-        {label}
-      </span>
-      {children}
-    </div>
-  );
-}
-
-function LiveDot({ online }: { online: boolean }) {
-  return (
-    <span className="relative flex size-2.5">
-      {online && (
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60" />
-      )}
-      <span
-        className={cn(
-          "relative inline-flex size-2.5 rounded-full",
-          online ? "bg-emerald-500" : "bg-destructive",
-        )}
-      />
-    </span>
+    <Card className="gap-0 py-0">
+      <div className="border-b-2 border-black px-5 py-2.5">
+        <span className="text-[11px] font-extrabold tracking-wider uppercase">{label}</span>
+      </div>
+      <div className="px-5 py-4">{children}</div>
+    </Card>
   );
 }

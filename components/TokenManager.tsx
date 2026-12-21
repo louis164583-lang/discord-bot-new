@@ -29,7 +29,6 @@ export default function TokenManager() {
   const [loaded, setLoaded] = useState(false);
   const [label, setLabel] = useState("");
   const [token, setToken] = useState("");
-  const [notifyUserId, setNotifyUserId] = useState("");
   const [watchGuildIds, setWatchGuildIds] = useState("");
   const [error, setError] = useState("");
   const [adding, setAdding] = useState(false);
@@ -56,7 +55,7 @@ export default function TokenManager() {
     const res = await fetch("/api/tokens", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ label, token, notifyUserId, watchGuildIds }),
+      body: JSON.stringify({ label, token, watchGuildIds }),
     });
     const data = await res.json();
     setAdding(false);
@@ -66,7 +65,6 @@ export default function TokenManager() {
     }
     setLabel("");
     setToken("");
-    setNotifyUserId("");
     setWatchGuildIds("");
     load();
   }
@@ -121,20 +119,7 @@ export default function TokenManager() {
           />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="tk-notify">Notify user ID</Label>
-          <Input
-            id="tk-notify"
-            inputMode="numeric"
-            placeholder="Discord ID the bot DMs"
-            className="tabular-nums"
-            value={notifyUserId}
-            onChange={(e) => setNotifyUserId(e.target.value)}
-            required
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 sm:col-span-2">
           <Label htmlFor="tk-watch">
             Watch servers
             <span className="text-muted-foreground font-normal">— blank = all</span>
@@ -171,10 +156,10 @@ export default function TokenManager() {
             <SkeletonRow />
           </>
         ) : tokens.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center">
-            <KeyIcon className="text-muted-foreground size-6" />
-            <p className="text-sm font-medium">No monitor tokens yet</p>
-            <p className="text-muted-foreground max-w-xs text-xs">
+          <div className="flex flex-col items-center gap-2 rounded-md border-2 border-dashed border-black px-6 py-10 text-center">
+            <KeyIcon className="size-6" />
+            <p className="text-sm font-extrabold">No monitor tokens yet</p>
+            <p className="max-w-xs text-xs font-medium">
               Add an alt account&rsquo;s token above to start watching joins. It appears here
               once saved.
             </p>
@@ -184,17 +169,17 @@ export default function TokenManager() {
             {tokens.map((t) => (
               <li
                 key={t.id}
-                className="bg-card hover:border-ring/40 flex items-center justify-between gap-4 rounded-lg border px-4 py-3 transition-colors"
+                className="bg-card flex items-center justify-between gap-4 rounded-md border-2 border-black px-4 py-3 shadow-[3px_3px_0_0_#000]"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="truncate text-sm font-medium">{t.label}</span>
-                    <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px]">
+                    <span className="truncate text-sm font-bold">{t.label}</span>
+                    <span className="bg-muted shrink-0 rounded border-2 border-black px-1.5 py-0.5 font-mono text-[11px] font-bold">
                       {t.tokenMask}
                     </span>
                   </div>
-                  <div className="text-muted-foreground mt-0.5 truncate text-xs">
-                    DMs <span className="text-foreground/80 tabular-nums">{t.notifyUserId}</span>
+                  <div className="mt-0.5 truncate text-xs font-medium">
+                    DMs <span className="tabular-nums font-bold">{t.notifyUserId}</span>
                     {" · "}
                     {t.watchGuildIds.length
                       ? `${t.watchGuildIds.length} server${t.watchGuildIds.length > 1 ? "s" : ""}`
@@ -209,16 +194,14 @@ export default function TokenManager() {
                     disabled={busyId === t.id}
                     title={t.active ? "Pause this monitor" : "Resume this monitor"}
                     className={cn(
-                      "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset transition-colors disabled:opacity-50",
-                      t.active
-                        ? "bg-emerald-500/10 text-emerald-400 ring-emerald-400/20 hover:bg-emerald-500/15"
-                        : "bg-muted text-muted-foreground ring-border hover:text-foreground",
+                      "inline-flex cursor-pointer items-center gap-1.5 rounded-md border-2 border-black px-2 py-1 text-xs font-bold shadow-[2px_2px_0_0_#000] transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_0_#000] disabled:opacity-50",
+                      t.active ? "bg-emerald-400 text-black" : "bg-muted text-black",
                     )}
                   >
                     <span
                       className={cn(
-                        "size-1.5 rounded-full",
-                        t.active ? "bg-emerald-400" : "bg-muted-foreground",
+                        "size-2 border-2 border-black",
+                        t.active ? "bg-emerald-600" : "bg-white",
                       )}
                     />
                     {t.active ? "Active" : "Paused"}
@@ -268,7 +251,7 @@ export default function TokenManager() {
 
 function SkeletonRow() {
   return (
-    <div className="flex items-center justify-between rounded-lg border px-4 py-3">
+    <div className="flex items-center justify-between rounded-md border-2 border-black px-4 py-3">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-3.5 w-40" />
         <Skeleton className="h-2.5 w-56" />
